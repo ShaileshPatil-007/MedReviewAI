@@ -61,7 +61,7 @@ resource orchestratorSubscription 'Microsoft.ServiceBus/namespaces/topics/subscr
 // Reusing that name replaces it instead of adding a second rule beside it.
 resource orchestratorRule 'Microsoft.ServiceBus/namespaces/topics/subscriptions/rules@2024-01-01' = {
   parent: orchestratorSubscription
-  name: '$Default'
+  name: 'by-subject'
   properties: {
     filterType: 'CorrelationFilter'
     correlationFilter: { label: 'request.ingested' }
@@ -81,7 +81,7 @@ resource gatewayUiSubscription 'Microsoft.ServiceBus/namespaces/topics/subscript
 
 resource gatewayUiRule 'Microsoft.ServiceBus/namespaces/topics/subscriptions/rules@2024-01-01' = {
   parent: gatewayUiSubscription
-  name: '$Default'
+  name: 'by-subject'
   properties: {
     filterType: 'CorrelationFilter'
     correlationFilter: { label: 'workflow.progress' }
