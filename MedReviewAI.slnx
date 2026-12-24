@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Gateway.Api/Gateway.Api.csproj" />
+    <Project Path="src/Ingestion.Worker/Ingestion.Worker.csproj" />
+    <Project Path="src/Member.McpServer/Member.McpServer.csproj" />
+    <Project Path="src/Orchestrator.Worker/Orchestrator.Worker.csproj" />
+    <Project Path="src/Shared.Core/Shared.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MedReview.Tests/MedReview.Tests.csproj" />
+  </Folder>
+</Solution>
