@@ -1,0 +1,28 @@
+@host = http://localhost:5080
+
+### Expect 200 with a requestId and an uploadUrl
+POST {{host}}/api/requests/upload-ticket
+Content-Type: application/json
+
+{ "fileName": "mri request.pdf", "sizeBytes": 12345, "lineOfBusiness": "medicare", "urgency": "expedited" }
+
+### Expect 400: wrong extension and wrong size
+POST {{host}}/api/requests/upload-ticket
+Content-Type: application/json
+
+{ "fileName": "virus.exe", "sizeBytes": 0, "lineOfBusiness": "medicare", "urgency": "standard" }
+
+### Expect 400: unknown plan type
+POST {{host}}/api/requests/upload-ticket
+Content-Type: application/json
+
+{ "fileName": "request.pdf", "sizeBytes": 10, "lineOfBusiness": "gold", "urgency": "standard" }
+
+### Expect 404: no recommendation yet
+GET {{host}}/api/requests/7f1c1f4e-0f0b-4f39-9d0a-2f6a3a5d1c11
+
+### Expect 400: a denial needs a specific reason
+POST {{host}}/api/requests/7f1c1f4e-0f0b-4f39-9d0a-2f6a3a5d1c11/decision
+Content-Type: application/json
+
+{ "outcome": "denied", "reviewerName": "Nora Lind", "reason": "No." }
