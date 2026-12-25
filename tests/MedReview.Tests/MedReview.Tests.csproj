@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Shared.Core\Shared.Core.csproj" />
+    <ProjectReference Include="..\..\src\Ingestion.Worker\Ingestion.Worker.csproj" />
   </ItemGroup>
 
 </Project>
