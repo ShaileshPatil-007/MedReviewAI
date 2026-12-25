@@ -1,0 +1,11 @@
+{
+    "name": "sample-docs",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "generate": "node generate.mjs"
+    },
+    "dependencies": {
+        "pdfkit": "0.21.0"
+    }
+}
