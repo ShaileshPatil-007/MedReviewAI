@@ -1,0 +1,27 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <!-- Same secrets as the orchestrator, so there is nothing new to configure. -->
+    <UserSecretsId>medreview-orchestrator</UserSecretsId>
+    <NoWarn>$(NoWarn);OPENAI001</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" Version="11.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Ingestion.Worker\Ingestion.Worker.csproj" />
+    <ProjectReference Include="..\..\src\Member.McpServer\Member.McpServer.csproj" />
+    <ProjectReference Include="..\..\src\Orchestrator.Worker\Orchestrator.Worker.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\samples\policies\*.md" LinkBase="policies" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

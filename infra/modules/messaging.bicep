@@ -4,6 +4,7 @@ param tags object
 param gatewayPrincipalId string
 param ingestionPrincipalId string
 param orchestratorPrincipalId string
+param scalerPrincipalId string
 param developerPrincipalId string
 
 var roles = {
@@ -61,7 +62,7 @@ resource orchestratorSubscription 'Microsoft.ServiceBus/namespaces/topics/subscr
 // Reusing that name replaces it instead of adding a second rule beside it.
 resource orchestratorRule 'Microsoft.ServiceBus/namespaces/topics/subscriptions/rules@2024-01-01' = {
   parent: orchestratorSubscription
-  name: 'by-subject'
+  name: '$Default'
   properties: {
     filterType: 'CorrelationFilter'
     correlationFilter: { label: 'request.ingested' }
@@ -81,7 +82,7 @@ resource gatewayUiSubscription 'Microsoft.ServiceBus/namespaces/topics/subscript
 
 resource gatewayUiRule 'Microsoft.ServiceBus/namespaces/topics/subscriptions/rules@2024-01-01' = {
   parent: gatewayUiSubscription
-  name: 'by-subject'
+  name: '$Default'
   properties: {
     filterType: 'CorrelationFilter'
     correlationFilter: { label: 'workflow.progress' }
@@ -129,6 +130,28 @@ resource workersSendToTopic 'Microsoft.Authorization/roleAssignments@2022-04-01'
     }
   }
 ]
+
+// The scale rules read queue lengths, which Service Bus treats as a management operation.
+// That needs Data Owner, so a separate identity holds it and only on these two entities.
+resource scalerReadsQueueLength 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  scope: ingestionQueue
+  name: guid(ingestionQueue.id, scalerPrincipalId, roles.dataOwner)
+  properties: {
+    principalId: scalerPrincipalId
+    principalType: 'ServicePrincipal'
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', roles.dataOwner)
+  }
+}
+
+resource scalerReadsTopicLength 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  scope: workflowTopic
+  name: guid(workflowTopic.id, scalerPrincipalId, roles.dataOwner)
+  properties: {
+    principalId: scalerPrincipalId
+    principalType: 'ServicePrincipal'
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', roles.dataOwner)
+  }
+}
 
 resource developerOwnsData 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (!empty(developerPrincipalId)) {
   scope: namespace

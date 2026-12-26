@@ -1,0 +1,119 @@
+name: CI/CD
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Never run two deployments of the same branch at once.
+concurrency:
+  group: ci-cd-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  RESOURCE_GROUP: rg-medreview-dev
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/web-ui/package-lock.json
+
+      - name: Build and test .NET
+        run: |
+          dotnet build --configuration Release
+          dotnet test tests/MedReview.Tests --configuration Release --no-build
+
+      - name: Build and lint React
+        working-directory: src/web-ui
+        run: |
+          npm ci
+          npm run lint
+          npm run build
+
+      - name: Check Bicep
+        run: az bicep lint --file infra/main.bicep
+
+  evaluate:
+    needs: build
+    # Pull requests from forks must not be able to spend your model quota.
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # Lets the job ask GitHub for an OIDC token.
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Evaluate the agents on 30 cases
+        env:
+          Azure__OpenAiEndpoint: ${{ vars.AZURE_OPENAI_ENDPOINT }}
+          Azure__ChatDeployment: chat
+        run: dotnet run --project tests/MedReview.Evaluation --configuration Release
+
+      - name: Show the report on the run page
+        if: always()
+        run: cat evaluation-results.md >> "$GITHUB_STEP_SUMMARY" || true
+
+  deploy:
+    needs: evaluate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Build and push images
+        run: |
+          registry=$(az acr list --resource-group "$RESOURCE_GROUP" --query "[0].name" --output tsv)
+          az acr login --name "$registry"
+
+          build() {
+            docker build --tag "$registry.azurecr.io/$1:$GITHUB_SHA" "${@:2}"
+            docker push "$registry.azurecr.io/$1:$GITHUB_SHA"
+          }
+
+          build gateway --build-arg PROJECT=Gateway.Api .
+          build ingestion --build-arg PROJECT=Ingestion.Worker .
+          build orchestrator --build-arg PROJECT=Orchestrator.Worker .
+          build member --build-arg PROJECT=Member.McpServer .
+          build web src/web-ui
+
+      - name: Deploy
+        run: |
+          az deployment group create \
+            --resource-group "$RESOURCE_GROUP" \
+            --name medreview \
+            --parameters infra/main.bicepparam \
+            --parameters deployApps=true imageTag="$GITHUB_SHA" allowedIpRange="${{ vars.ALLOWED_IP_RANGE }}" \
+            --query properties.outputs.webUrl.value --output tsv
