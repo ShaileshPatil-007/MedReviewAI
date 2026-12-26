@@ -17,6 +17,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Shared.Core\Shared.Core.csproj" />
     <ProjectReference Include="..\..\src\Ingestion.Worker\Ingestion.Worker.csproj" />
+    <ProjectReference Include="..\..\src\Orchestrator.Worker\Orchestrator.Worker.csproj" />
   </ItemGroup>
 
 </Project>
