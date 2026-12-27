@@ -27,6 +27,7 @@ public static class ReviewAgents
             Copy values exactly as they are written. Write dates as yyyy-MM-dd.
             Use null for anything that is not in the document. Never guess a value.
             Set hasClinicalNotes to true only if the document describes the patient's condition or treatment.
+            A diagnosis code, a procedure name, an empty section, or a reference to another document is not enough.
             {UntrustedDocumentRule}
             """);
 

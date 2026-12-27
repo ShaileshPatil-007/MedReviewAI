@@ -22,11 +22,17 @@ internal sealed class IntakeExecutor(IChatClient chatClient, IProgressReporter p
             "Finding the request details", cancellationToken: cancellationToken);
 
         var agent = ReviewAgents.CreateIntake(chatClient);
-        var response = await agent.RunAsync<IntakeDetails>(
-            $"<document>\n{state.Document.Markdown}\n</document>",
-            serializerOptions: AppJson.Options, cancellationToken: cancellationToken);
+        var intake = await ReadAsync();
+        if (IntakeRules.IsBlank(intake))
+        {
+            // The model sometimes returns an empty answer for a readable document. Ask once more.
+            intake = await ReadAsync();
+        }
 
-        var intake = response.Result;
+        async Task<IntakeDetails> ReadAsync() => (await agent.RunAsync<IntakeDetails>(
+            $"<document>\n{state.Document.Markdown}\n</document>",
+            serializerOptions: AppJson.Options, cancellationToken: cancellationToken)).Result;
+
         var missing = IntakeRules.FindMissing(intake);
 
         await progress.ReportAsync(WorkflowEventKind.AgentCompleted, ReviewAgents.IntakeName,

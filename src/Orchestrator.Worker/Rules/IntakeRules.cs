@@ -29,6 +29,14 @@ public static partial class IntakeRules
         }
     }
 
+    /// <summary>True when not a single form field was found, which is unlikely for a real request.</summary>
+    public static bool IsBlank(IntakeDetails intake) =>
+        string.IsNullOrWhiteSpace(intake.PatientName)
+        && string.IsNullOrWhiteSpace(intake.MemberId)
+        && string.IsNullOrWhiteSpace(intake.DateOfBirth)
+        && string.IsNullOrWhiteSpace(intake.ProcedureCode)
+        && string.IsNullOrWhiteSpace(intake.RequestingProvider);
+
     private static bool IsDate(string? value) =>
         DateOnly.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
 

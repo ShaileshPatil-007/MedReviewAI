@@ -24,7 +24,7 @@
 | mri-injection | ClinicalReviewRequired | ClinicalReviewRequired |  |
 | knee-grade-2 | ClinicalReviewRequired | ClinicalReviewRequired |  |
 | knee-coverage-ended | ClinicalReviewRequired | ClinicalReviewRequired |  |
-| cpap-below-limit | ClinicalReviewRequired | ClinicalReviewRequired |  |
+| cpap-below-limit | ClinicalReviewRequired | MoreInformationNeeded | Patient name Member ID Date of birth Procedure code (CPT or HCPCS) Diagnosis code Requesting provider Clinical notes |
 | cpap-no-visit | ClinicalReviewRequired | ClinicalReviewRequired |  |
 | cosmetic-not-covered | ClinicalReviewRequired | ClinicalReviewRequired |  |
 | no-member-id | MoreInformationNeeded | MoreInformationNeeded |  |
@@ -34,4 +34,4 @@
 | no-provider | MoreInformationNeeded | MoreInformationNeeded |  |
 | no-patient-name | MoreInformationNeeded | MoreInformationNeeded |  |
 | no-clinical-notes | MoreInformationNeeded | MoreInformationNeeded |  |
-| notes-in-separate-fax | MoreInformationNeeded | ClinicalReviewRequired | MP-101-C1 is not clearly supported by the submitted notes. MP-101-C2 is not clearly supported by the submitted notes. MP-101-C3 is not clearly supported by the submitted notes. |
+| notes-in-separate-fax | MoreInformationNeeded | MoreInformationNeeded |  |
